@@ -97,6 +97,18 @@ wheels = [
 ]
 
 [[package]]
+name = "django-solo"
+version = "2.8.0"
+source = { registry = "https://pypi.org/simple" }
+dependencies = [
+    { name = "django" },
+]
+sdist = { url = "https://files.pythonhosted.org/packages/8a/cd/a2e2103aabde67f4814a2768bc8cfd5a07c1b4c94b2daede45a166336456/django_solo-2.8.0.tar.gz", hash = "sha256:e739c8e04065608c4dae52f7564acce3abebba19dfcc09f5b54a91493a8162c0", size = 17139, upload-time = "2026-11-17T13:38:16.828Z" }
+wheels = [
+    { url = "https://files.pythonhosted.org/packages/22/39/6b7476217a8caecfee12bc31cd6abe3e83fff16b3b4793d0310ee27cf55c/django_solo-2.8.0-py3-none-any.whl", hash = "sha256:79b5d05d6a9fd077254ac6b38163a42f82ecde8033962d74bc068fa4755ff1d7", size = 20395, upload-time = "2026-11-17T13:38:15.494Z" },
+]
+
+[[package]]
 name = "django-split-settings"
 version = "1.3.2"
 source = { registry = "https://pypi.org/simple" }
@@ -177,6 +189,7 @@ dependencies = [
     { name = "django" },
     { name = "django-htmx" },
     { name = "django-lifecycle" },
+    { name = "django-solo" },
     { name = "django-split-settings" },
     { name = "gunicorn" },
     { name = "pre-commit" },
@@ -190,6 +203,7 @@ requires-dist = [
     { name = "django", specifier = ">=6.1.2" },
     { name = "django-htmx", specifier = ">=1.29.0" },
     { name = "django-lifecycle", specifier = ">=1.3.0" },
+    { name = "django-solo", specifier = ">=2.8.0" },
     { name = "django-split-settings", specifier = ">=1.3.2" },
     { name = "gunicorn", specifier = ">=26.2.0" },
     { name = "pre-commit", specifier = ">=4.7.0" },
