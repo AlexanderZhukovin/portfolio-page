@@ -8,7 +8,17 @@ services:
     env_file:
       - .env
     depends_on:
-      - db
+      assets:
+        condition: service_completed_successfully
+      db:
+        condition: service_started
+
+  assets:
+    image: node:22-slim
+    working_dir: /app
+    command: npm ci
+    volumes:
+      - .:/app
 
   db:
     image: postgres:18

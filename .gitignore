@@ -93,3 +93,6 @@ base_templates/
 # AI agents
 .claude/
 .superpowers/
+
+# Front-end (npm)
+node_modules/

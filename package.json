@@ -1,0 +1,13 @@
+{
+  "name": "portfolio",
+  "private": true,
+  "description": "Front-end dependencies for the portfolio site. Installing copies their browser builds into static/vendor/.",
+  "scripts": {
+    "postinstall": "node scripts/copy-vendor.mjs",
+    "vendor": "node scripts/copy-vendor.mjs"
+  },
+  "dependencies": {
+    "bootstrap": "5.3.8",
+    "htmx.org": "2.0.10"
+  }
+}

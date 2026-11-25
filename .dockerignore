@@ -65,3 +65,7 @@ staticfiles/
 Dockerfile
 docker-compose.local.yml
 docker-compose.prod.yml
+
+# Front-end (npm) - built inside the image
+node_modules/
+static/vendor/
