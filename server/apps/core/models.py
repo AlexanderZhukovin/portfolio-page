@@ -11,8 +11,11 @@ class TimeStampedModel(models.Model):
 
 
 class SiteSettings(TimeStampedModel, SingletonModel):
-    name = models.CharField(max_length=200)
+    SITE_SETTINGS_NAME_MAX_LENGTH = 100
+    SITE_SETTINGS_URL_MAX_LENGTH = 500
+
+    name = models.CharField(max_length=SITE_SETTINGS_NAME_MAX_LENGTH)
     about = models.TextField()
     email = models.EmailField()
-    github_url = models.URLField()
-    linkedin_url = models.URLField()
+    github_url = models.URLField(max_length=SITE_SETTINGS_URL_MAX_LENGTH)
+    linkedin_url = models.URLField(max_length=SITE_SETTINGS_URL_MAX_LENGTH)

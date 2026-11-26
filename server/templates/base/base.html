@@ -1,0 +1,49 @@
+{% load static %}
+{% load solo_tags %}
+
+{% get_solo 'core.SiteSettings' as settings %}
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <link rel="icon" type="image/png" href="{% static 'images/logo/logo.png' %}">
+  <link rel="apple-touch-icon" href="{% static 'images/logo/logo.png' %}">
+  <title>{% block title %}{{ settings.name }}{% endblock %}</title>
+
+  <script src="{% static 'js/theme_set.js' %}" defer></script>
+
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&family=Inter:wght@400;500&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+
+  <!-- Vendor libraries: installed with npm, copied into static/vendor/ -->
+  <link rel="stylesheet" href="{% static 'vendor/bootstrap/bootstrap.min.css' %}">
+  <link rel="stylesheet" href="{% static 'css/site.css' %}">
+
+  <script src="{% static 'vendor/htmx/htmx.min.js' %}" defer></script>
+
+  {% block styles %}{% endblock %}
+</head>
+
+<body hx-headers='{"X-CSRFToken": "{{ csrf_token }}"}'>
+  <!-- Background animation: harmonograph -->
+  <canvas id="bg-canvas" aria-hidden="true"></canvas>
+
+  <div class="page">
+    {% include 'base/partials/header.html' %}
+
+    <main>
+      {% block content %}{% endblock %}
+    </main>
+
+    {% include 'base/partials/footer.html' %}
+  </div>
+
+  <script src="{% static 'vendor/bootstrap/bootstrap.bundle.min.js' %}" defer></script>
+  <script src="{% static 'js/theme.js' %}" defer></script>
+  <script src="{% static 'js/harmonograph.js' %}" defer></script>
+  {% block js %}{% endblock %}
+</body>
+</html>

@@ -1,0 +1,66 @@
+{% extends 'base/base.html' %}
+
+{% block title %}{{ settings.name }}{% endblock %}
+
+{% block content %}
+<section id="about" class="section-head-text" aria-labelledby="about-heading">
+  <div class="section-head">
+    <h2 id="about-heading">About</h2>
+  </div>
+
+  <ul class="projects">
+    {% for project in projects %}
+    <li class="project">
+      <div class="project-meta">
+        <span>{{ forloop.counter|stringformat:"02d" }}</span>
+        {% if project.tag %}<span>{{ project.tag }}</span>{% endif %}
+      </div>
+      <h3 class="project-name">
+        {% if project.repo_link %}
+          <a href="{{ project.repo_link }}" target="_blank" rel="noopener noreferrer">{{ project.name }}</a>
+        {% else %}
+          {{ project.name }}
+        {% endif %}
+      </h3>
+      <p class="project-desc">{{ project.description }}</p>
+      {% if project.repo_link %}
+      <a class="project-link" href="{{ project.repo_link }}" target="_blank" rel="noopener noreferrer">view ↗</a>
+      {% endif %}
+    </li>
+    {% empty %}
+    <li class="project project--empty">Nothing to say here yet.</li>
+    {% endfor %}
+  </ul>
+</section>
+
+<section id="projects" class="section-head-text" aria-labelledby="projects-heading">
+  <div class="section-head">
+    <h2 id="projects-heading">Projects</h2>
+    <p class="section-intro">{{ settings.projects_intro }}</p>
+  </div>
+
+  <ul class="projects">
+    {% for project in projects %}
+    <li class="project">
+      <div class="project-meta">
+        <span>{{ forloop.counter|stringformat:"02d" }}</span>
+        {% if project.tag %}<span>{{ project.tag }}</span>{% endif %}
+      </div>
+      <h3 class="project-name">
+        {% if project.repo_link %}
+          <a href="{{ project.repo_link }}" target="_blank" rel="noopener noreferrer">{{ project.name }}</a>
+        {% else %}
+          {{ project.name }}
+        {% endif %}
+      </h3>
+      <p class="project-desc">{{ project.description }}</p>
+      {% if project.repo_link %}
+      <a class="project-link" href="{{ project.repo_link }}" target="_blank" rel="noopener noreferrer">view ↗</a>
+      {% endif %}
+    </li>
+    {% empty %}
+    <li class="project project--empty">Projects are on their way.</li>
+    {% endfor %}
+  </ul>
+</section>
+{% endblock %}
