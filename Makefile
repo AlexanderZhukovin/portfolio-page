@@ -37,3 +37,7 @@ shell:
 .PHONY: run
 run:
 	$(MANAGE) runserver 0.0.0.0:8000
+
+.PHONY: assets
+assets:
+	$(COMPOSE) run --rm assets
