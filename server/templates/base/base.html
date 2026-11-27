@@ -18,7 +18,7 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&family=Inter:wght@400;500&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
 
-  <!-- Vendor libraries: installed with npm, copied into static/vendor/ -->
+  <!-- Vendor libs -->
   <link rel="stylesheet" href="{% static 'vendor/bootstrap/bootstrap.min.css' %}">
   <link rel="stylesheet" href="{% static 'css/site.css' %}">
 
@@ -28,7 +28,7 @@
 </head>
 
 <body hx-headers='{"X-CSRFToken": "{{ csrf_token }}"}'>
-  <!-- Background animation: harmonograph -->
+  <!-- Background animation -->
   <canvas id="bg-canvas" aria-hidden="true"></canvas>
 
   <div class="page">
@@ -40,6 +40,8 @@
 
     {% include 'base/partials/footer.html' %}
   </div>
+
+  {% block modals %}{% endblock %}
 
   <script src="{% static 'vendor/bootstrap/bootstrap.bundle.min.js' %}" defer></script>
   <script src="{% static 'js/theme.js' %}" defer></script>

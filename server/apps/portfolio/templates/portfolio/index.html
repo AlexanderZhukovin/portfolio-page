@@ -1,4 +1,5 @@
 {% extends 'base/base.html' %}
+{% load static %}
 
 {% block title %}{{ settings.name }}{% endblock %}
 
@@ -7,30 +8,8 @@
   <div class="section-head">
     <h2 id="about-heading">About</h2>
   </div>
-
-  <ul class="projects">
-    {% for project in projects %}
-    <li class="project">
-      <div class="project-meta">
-        <span>{{ forloop.counter|stringformat:"02d" }}</span>
-        {% if project.tag %}<span>{{ project.tag }}</span>{% endif %}
-      </div>
-      <h3 class="project-name">
-        {% if project.repo_link %}
-          <a href="{{ project.repo_link }}" target="_blank" rel="noopener noreferrer">{{ project.name }}</a>
-        {% else %}
-          {{ project.name }}
-        {% endif %}
-      </h3>
-      <p class="project-desc">{{ project.description }}</p>
-      {% if project.repo_link %}
-      <a class="project-link" href="{{ project.repo_link }}" target="_blank" rel="noopener noreferrer">view ↗</a>
-      {% endif %}
-    </li>
-    {% empty %}
-    <li class="project project--empty">Nothing to say here yet.</li>
-    {% endfor %}
-  </ul>
+  <hr class="section-rule">
+  <p>{{ settings.about }}</p>
 </section>
 
 <section id="projects" class="section-head-text" aria-labelledby="projects-heading">
@@ -38,29 +17,54 @@
     <h2 id="projects-heading">Projects</h2>
     <p class="section-intro">{{ settings.projects_intro }}</p>
   </div>
+  <hr class="section-rule">
 
   <ul class="projects">
     {% for project in projects %}
     <li class="project">
-      <div class="project-meta">
-        <span>{{ forloop.counter|stringformat:"02d" }}</span>
-        {% if project.tag %}<span>{{ project.tag }}</span>{% endif %}
-      </div>
-      <h3 class="project-name">
-        {% if project.repo_link %}
-          <a href="{{ project.repo_link }}" target="_blank" rel="noopener noreferrer">{{ project.name }}</a>
-        {% else %}
-          {{ project.name }}
-        {% endif %}
-      </h3>
+      <div class="project-tags">{% include 'portfolio/partials/tags.html' with tags=project.tags.all %}</div>
+      <h3 class="project-name">{{ project.name }}</h3>
       <p class="project-desc">{{ project.description }}</p>
-      {% if project.repo_link %}
-      <a class="project-link" href="{{ project.repo_link }}" target="_blank" rel="noopener noreferrer">view ↗</a>
-      {% endif %}
+      <button type="button" class="project-open stretched-link" data-bs-toggle="modal" data-bs-target="#project-modal"
+              hx-get="{% url 'project-details' project.pk %}"
+              hx-target="#project-modal-dialog"
+              hx-swap="innerHTML"
+      >
+        Details<span class="visually-hidden"> about {{ project.name }}</span>
+        <svg class="arrow" width="14" height="14" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><path d="M3 8h10M8.5 3.5 13 8l-4.5 4.5"></path></svg>
+      </button>
     </li>
     {% empty %}
-    <li class="project project--empty">Projects are on their way.</li>
+    <li class="project-empty">Projects are on their way.</li>
     {% endfor %}
   </ul>
 </section>
+{% endblock %}
+
+{% block modals %}
+  <div class="modal fade project-modal" id="project-modal" tabindex="-1" aria-labelledby="project-modal-title" aria-hidden="true">
+    <div class="modal-dialog modal-dialog-centered modal-dialog-scrollable modal-lg" id="project-modal-dialog">
+      {% include 'portfolio/partials/project_modal_skeleton.html' %}
+    </div>
+  </div>
+
+  {# Copies used to reset the modal after it closes, or to show an error if the request fails #}
+  <template id="project-modal-skeleton">
+    {% include 'portfolio/partials/project_modal_skeleton.html' %}
+  </template>
+  <template id="project-modal-error">
+    <div class="modal-content">
+      <div class="modal-header">
+        <h3 class="modal-title" id="project-modal-title">Couldn't load this project</h3>
+        <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+      </div>
+      <div class="modal-body">
+        <p>Something went wrong. Please close this window and try again.</p>
+      </div>
+    </div>
+  </template>
+{% endblock %}
+
+{% block js %}
+  <script src="{% static 'js/project-modal.js' %}" defer></script>
 {% endblock %}

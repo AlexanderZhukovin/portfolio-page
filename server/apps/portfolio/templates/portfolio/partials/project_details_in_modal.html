@@ -1,0 +1,19 @@
+<div class="modal-content">
+    <div class="modal-header">
+        <div class="project-modal-head">
+            {% if project.tags.all %}
+            <div class="project-tags project-tags--wrap">
+                {% include 'portfolio/partials/tags.html' with tags=project.tags.all %}
+            </div>
+            {% endif %}
+            <h3 class="modal-title" id="project-modal-title">{{ project.name }}</h3>
+        </div>
+        <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+    </div>
+    <div class="modal-body">
+        {{ project.description|linebreaks }}
+    </div>
+    <div class="modal-footer">
+        <a class="project-source" href="{{ project.repo_link }}" target="_blank" rel="noopener noreferrer">View source ↗</a>
+    </div>
+</div>

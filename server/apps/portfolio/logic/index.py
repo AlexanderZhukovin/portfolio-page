@@ -8,3 +8,6 @@ class IndexView(ListView):
     context_object_name = "projects"
     template_name = "portfolio/index.html"
     ordering = ("created_at",)
+
+    def get_queryset(self):
+        return super().get_queryset().prefetch_related("tags")
