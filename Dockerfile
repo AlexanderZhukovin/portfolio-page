@@ -32,3 +32,6 @@ ENV PATH="/venv/bin:$PATH"
 COPY . .
 
 COPY --from=assets /app/static/vendor ./static/vendor
+
+# Railway passes the port in $PORT. Elsewhere (docker-compose.prod.yml) it is 8000.
+CMD ["sh", "-c", "exec gunicorn server.wsgi:application --bind 0.0.0.0:${PORT:-8000} --workers 3"]

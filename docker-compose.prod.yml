@@ -1,24 +1,14 @@
 services:
   app:
     build: .
-    volumes:
-      - .:/app
-    ports:
-      - "8000:8000"
+    # The start command (gunicorn on port 8000) is the Dockerfile's CMD.
+    # No "ports:" on purpose: publishing 8000 would expose gunicorn to the
+    # internet directly, without HTTPS.
     env_file:
       - .env
     depends_on:
-      assets:
-        condition: service_completed_successfully
-      db:
-        condition: service_started
-
-  assets:
-    image: node:22-slim
-    working_dir: /app
-    command: npm ci
-    volumes:
-      - .:/app
+      - db
+    restart: unless-stopped
 
   db:
     image: postgres:18
@@ -26,6 +16,7 @@ services:
       - portfolio_postgres_data:/var/lib/postgresql
     env_file:
       - .env
+    restart: unless-stopped
 
 volumes:
   portfolio_postgres_data:
