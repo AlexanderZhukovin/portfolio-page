@@ -27,8 +27,10 @@ local.py
 db.sqlite3
 db.sqlite3-journal
 media/
-static/
 staticfiles/
+
+# Front-end vendor builds
+/static/vendor/
 
 # Virtual Environment
 .env

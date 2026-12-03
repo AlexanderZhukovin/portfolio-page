@@ -1,0 +1,520 @@
+/* Landscape portfolio: wide header, project grid, contacts in the footer,
+   harmonograph animation in the background. */
+
+:root {
+  --bg: #F5F4EF;
+  --ink: #16161A;
+  --text: #3A3A40;
+  --muted: #55555C;
+  --accent: #2B3FD6;
+  --rule: rgba(22, 22, 26, 0.15);
+  --ink-rgb: 22, 22, 26;
+  /* background animation line colour */
+  --gutter: clamp(20px, 5vw, 72px);
+
+  --font-serif: 'Instrument Serif', Georgia, 'Times New Roman', serif;
+  --font-sans: 'Inter', system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
+  --font-mono: 'JetBrains Mono', ui-monospace, Menlo, Consolas, monospace;
+
+  color-scheme: light;
+}
+
+:root[data-theme="dark"] {
+  --bg: #141417;
+  --ink: #EDECE6;
+  --text: #C9C8C2;
+  --muted: #9A9AA2;
+  --accent: #8A98FF;
+  --rule: rgba(237, 236, 230, 0.15);
+  --ink-rgb: 237, 236, 230;
+
+  color-scheme: dark;
+}
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+html {
+  scroll-behavior: smooth;
+}
+
+body {
+  margin: 0;
+  background-color: var(--bg);
+  color: var(--text);
+  font-family: var(--font-sans);
+  font-size: 16px;
+  line-height: 1.65;
+  -webkit-font-smoothing: antialiased;
+}
+
+/* Background animation layer */
+#bg-canvas {
+  position: fixed;
+  inset: 0;
+  width: 100vw;
+  height: 100vh;
+  z-index: 0;
+  pointer-events: none;
+}
+
+/* Page frame: full width, footer pinned to the bottom of short pages */
+.page {
+  position: relative;
+  z-index: 1;
+  min-height: 100vh;
+  max-width: 1440px;
+  margin: 0 auto;
+  padding: 0 var(--gutter);
+  display: flex;
+  flex-direction: column;
+}
+
+main {
+  flex: 1 0 auto;
+}
+
+a {
+  color: var(--ink);
+  text-underline-offset: 3px;
+}
+
+a:hover {
+  color: var(--accent);
+}
+
+:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 3px;
+}
+
+p {
+  margin: 0;
+}
+
+h2 {
+  margin: 0;
+  font-family: var(--font-mono);
+  font-size: 16px;
+  font-weight: 500;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--muted);
+}
+
+/* ---------- Header: name | about | nav ---------- */
+.site-header {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1.5fr) auto;
+  gap: 32px clamp(32px, 5vw, 80px);
+  align-items: start;
+  padding: clamp(36px, 7vh, 30px) 0 clamp(40px, 8vh, 30px);
+  border-bottom: 1px solid var(--rule);
+}
+
+.site-name {
+  margin: 0;
+  font-family: var(--font-serif);
+  font-weight: 400;
+  font-size: clamp(30px, 5.5vw, 26px);
+  line-height: 0.95;
+  color: var(--ink);
+}
+
+.site-name a {
+  text-decoration: none;
+}
+
+/* Theme switcher: always top-right of the header */
+.theme-toggle {
+  grid-column: -2 / -1;
+  grid-row: 1;
+  justify-self: end;
+  align-self: center;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 44px;
+  height: 44px;
+  padding: 0;
+  border: 1px solid var(--rule);
+  border-radius: 999px;
+  background: transparent;
+  color: var(--ink);
+  cursor: pointer;
+  transition: border-color .3s, color .3s;
+}
+
+.theme-toggle:hover {
+  border-color: var(--ink);
+  color: var(--accent);
+}
+
+.theme-toggle .icon-sun {
+  display: none;
+}
+
+:root[data-theme="dark"] .theme-toggle .icon-sun {
+  display: block;
+}
+
+:root[data-theme="dark"] .theme-toggle .icon-moon {
+  display: none;
+}
+
+.site-role {
+  margin-top: 14px;
+  font-family: var(--font-mono);
+  font-size: 13px;
+  color: var(--muted);
+}
+
+.about-text {
+  max-width: 640px;
+  font-family: var(--font-serif);
+  font-size: clamp(20px, 1.8vw, 26px);
+  line-height: 1.4;
+  color: var(--ink);
+}
+
+.skills {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px 20px;
+  margin: 20px 0 0;
+  padding: 0;
+  list-style: none;
+  font-family: var(--font-mono);
+  font-size: 12px;
+  color: var(--muted);
+}
+
+.site-nav {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  gap: 2px;
+  font-family: var(--font-mono);
+  font-size: 13px;
+}
+
+.site-nav a {
+  padding-block: 6px;
+}
+
+/* ---------- Projects grid ---------- */
+.section-head-text {
+  padding: clamp(40px, 7vh, 80px) 0;
+}
+
+.section-head {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  align-items: baseline;
+  gap: 12px 32px;
+  margin-bottom: 16px;
+}
+
+/* Short accent line under a section heading (overrides Bootstrap's <hr>) */
+.section-rule {
+  width: 48px;
+  height: 2px;
+  margin: 0 0 40px;
+  border: 0;
+  background-color: var(--accent);
+  opacity: 1;
+}
+
+.section-intro {
+  max-width: 480px;
+  font-size: 15px;
+}
+
+.projects {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(min(280px, 100%), 1fr));
+  grid-auto-rows: 1fr; /* every card as tall as the tallest one */
+  gap: 48px clamp(24px, 3vw, 48px);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+/* Card: fixed structure, long text truncated, whole card opens the modal */
+.project {
+  position: relative; /* anchor for Bootstrap's .stretched-link */
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  min-width: 0;
+  padding-top: 16px;
+  border-top: 1px solid var(--ink);
+  transition: border-color .3s;
+}
+
+.project:hover,
+.project:has(.project-open:focus-visible) {
+  border-top-color: var(--accent);
+}
+
+.project:has(.project-open:focus-visible) {
+  outline: 2px solid var(--accent);
+  outline-offset: 6px;
+}
+
+/* One row of tags; extra tags are cut off rather than adding height */
+.project-tags {
+  display: flex;
+  gap: 6px;
+  min-height: 22px;
+  overflow: hidden;
+}
+
+.project-tags--wrap {
+  flex-wrap: wrap;
+  overflow: visible;
+}
+
+.project-name {
+  margin: 0;
+  font-family: var(--font-serif);
+  font-weight: 400;
+  font-size: 28px;
+  line-height: 1.15;
+  color: var(--ink);
+  display: -webkit-box;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+  line-clamp: 2;
+  overflow: hidden;
+  overflow-wrap: anywhere;
+  transition: color .3s;
+}
+
+.project:hover .project-name {
+  color: var(--accent);
+}
+
+.project-desc {
+  font-size: 15px;
+  display: -webkit-box;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 3;
+  line-clamp: 3;
+  overflow: hidden;
+  overflow-wrap: anywhere;
+}
+
+.project-open {
+  align-self: flex-start;
+  margin-top: auto;
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 8px 0 0;
+  border: 0;
+  background: none;
+  color: var(--ink);
+  font-family: var(--font-mono);
+  font-size: 12px;
+  cursor: pointer;
+}
+
+.project-open:focus-visible {
+  outline: none; /* the whole card shows the focus ring instead */
+}
+
+.project-open .arrow {
+  transition: transform .35s cubic-bezier(.2, .7, .2, 1);
+}
+
+.project:hover .project-open .arrow {
+  transform: translateX(4px);
+}
+
+.project-empty {
+  color: var(--muted);
+}
+
+/* ---------- Tags (Bootstrap .badge, restyled) ---------- */
+.tag {
+  --tag: #6B6B73;
+  --tag-text-mix: 70%;
+  padding: 4px 10px;
+  border: 1px solid color-mix(in srgb, var(--tag) 35%, transparent);
+  background-color: color-mix(in srgb, var(--tag) 12%, transparent);
+  color: color-mix(in srgb, var(--tag) var(--tag-text-mix), var(--ink));
+  font-family: var(--font-mono);
+  font-size: 11px;
+  font-weight: 500;
+  letter-spacing: 0.02em;
+  line-height: 1.2;
+}
+
+:root[data-theme="dark"] .tag {
+  --tag-text-mix: 45%; /* lighter text on the dark background */
+}
+
+/* Keep in sync with Tag.Color in server/apps/portfolio/models.py */
+.tag--gray   { --tag: #6B6B73; }
+.tag--blue   { --tag: #2B3FD6; }
+.tag--teal   { --tag: #0F766E; }
+.tag--green  { --tag: #3F7D20; }
+.tag--amber  { --tag: #B7791F; }
+.tag--orange { --tag: #C2410C; }
+.tag--red    { --tag: #B42318; }
+.tag--purple { --tag: #6D28D9; }
+.tag--pink   { --tag: #BE185D; }
+
+/* ---------- Project modal (Bootstrap .modal, restyled) ---------- */
+.project-modal {
+  --bs-modal-bg: var(--bg);
+  --bs-modal-color: var(--text);
+  --bs-modal-border-color: var(--rule);
+  --bs-modal-border-radius: 0;
+  --bs-modal-inner-border-radius: 0;
+  --bs-modal-header-border-color: var(--rule);
+  --bs-modal-footer-border-color: var(--rule);
+  --bs-modal-padding: 28px;
+  --bs-modal-header-padding: 24px 28px;
+  --bs-modal-box-shadow: none;
+}
+
+.project-modal .modal-header {
+  align-items: flex-start;
+  gap: 16px;
+}
+
+.project-modal-head {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  min-width: 0;
+}
+
+.project-modal .modal-title {
+  font-family: var(--font-serif);
+  font-weight: 400;
+  font-size: clamp(28px, 4vw, 40px);
+  line-height: 1.1;
+  color: var(--ink);
+  overflow-wrap: anywhere;
+}
+
+.project-modal .modal-body {
+  font-size: 16px;
+  line-height: 1.7;
+}
+
+.project-modal .modal-body p + p {
+  margin-top: 1em;
+}
+
+/* Loading skeleton (Bootstrap .placeholder / .placeholder-glow, restyled) */
+.project-modal-skeleton .placeholder {
+  display: block;
+  min-height: 0;
+  background-color: var(--muted);
+  opacity: 0.22;
+  cursor: default;
+  animation: skeleton-pulse 1.6s ease-in-out infinite;
+}
+
+@keyframes skeleton-pulse {
+  50% { opacity: 0.08; }
+}
+
+.project-modal-skeleton .project-tags .placeholder {
+  display: inline-block;
+}
+
+.skeleton-pill {
+  width: 64px;
+  height: 20px;
+  border-radius: 999px;
+}
+
+.skeleton-pill--short { width: 44px; }
+
+.skeleton-title {
+  width: min(320px, 60vw);
+  height: 36px;
+}
+
+.skeleton-line {
+  height: 14px;
+  margin-bottom: 14px;
+}
+
+.skeleton-line--mid { width: 80%; }
+.skeleton-line--short { width: 55%; margin-bottom: 0; }
+.skeleton-line--gap { margin-top: 28px; }
+
+.skeleton-link {
+  width: 110px;
+  height: 14px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .project-modal-skeleton .placeholder { animation: none; }
+}
+
+.project-source {
+  font-family: var(--font-mono);
+  font-size: 13px;
+}
+
+/* ---------- Footer: copyright | contacts ---------- */
+.site-footer {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  align-items: center;
+  gap: 16px 32px;
+  padding: 24px 0 32px;
+  border-top: 1px solid var(--rule);
+  font-family: var(--font-mono);
+  font-size: 13px;
+  color: var(--muted);
+}
+
+.footer-links {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px 28px;
+}
+
+.footer-links a {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 44px;
+  text-decoration: none;
+}
+
+/* ---------- Narrow screens: stack the header ---------- */
+@media (max-width: 860px) {
+  .site-header {
+    grid-template-columns: 1fr auto;
+  }
+
+  .site-header> :not(.header-id):not(.theme-toggle) {
+    grid-column: 1 / -1;
+  }
+
+  .site-nav {
+    flex-direction: row;
+    align-items: center;
+    gap: 4px 24px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
+}
