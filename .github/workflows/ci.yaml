@@ -1,0 +1,88 @@
+name: CI
+
+on:
+  push:
+    branches: [master]
+  pull_request:
+  workflow_dispatch:
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+
+permissions:
+  contents: read
+
+jobs:
+  lint:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v7
+      - uses: astral-sh/setup-uv@v10.4.2
+
+      - name: Ruff lint
+        run: uvx ruff@0.15.10 check --output-format=github .
+
+      - name: Ruff format
+        run: uvx ruff@0.15.10 format --check .
+
+  django:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    env:
+      DJANGO_SETTINGS_MODULE: server.settings
+      SECRET_KEY: dummy-key
+      DEBUG: "False"
+      POSTGRES_DB: ci
+      POSTGRES_HOST: localhost
+    steps:
+      - uses: actions/checkout@v7
+      - uses: astral-sh/setup-uv@v10.4.2
+        with:
+          python-version: "3.13"
+          cache-python: true
+
+      - name: Install dependencies
+        run: uv sync --locked
+
+      - name: Django system checks
+        run: uv run --no-sync python manage.py check
+
+      - name: No missing or conflicting migrations
+        run: uv run --no-sync python manage.py makemigrations --check --dry-run
+
+  static:
+    if: github.ref == 'refs/heads/master' && github.event_name != 'pull_request'
+    needs: [lint, django]
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    env:
+      DJANGO_SETTINGS_MODULE: server.settings
+      SECRET_KEY: dummy-key
+      DEBUG: "False"
+      AWS_ACCESS_KEY_ID: ${{ secrets.AWS_ACCESS_KEY_ID }}
+      AWS_SECRET_ACCESS_KEY: ${{ secrets.AWS_SECRET_ACCESS_KEY }}
+      AWS_STORAGE_BUCKET_NAME: ${{ secrets.AWS_STORAGE_BUCKET_NAME }}
+      AWS_S3_REGION_NAME: ${{ secrets.AWS_S3_REGION_NAME }}
+    steps:
+      - uses: actions/checkout@v7
+
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 22
+          cache: npm
+
+      - name: Build vendor files
+        run: npm ci
+
+      - uses: astral-sh/setup-uv@v10.4.2
+        with:
+          python-version: "3.13"
+          cache-python: true
+
+      - name: Install dependencies
+        run: uv sync --locked
+
+      - name: Upload static files to S3
+        run: uv run --no-sync python manage.py collectstatic --noinput
