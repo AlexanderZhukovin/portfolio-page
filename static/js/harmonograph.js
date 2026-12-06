@@ -1,9 +1,9 @@
 /*
  * Background harmonograph.
  * Two pairs of damped pendulums draw a decaying curve across the whole
- * viewport. When a curve has mostly died down, the next one is released
- * from the point's current position, so the motion never stops; finished
- * curves fade smoothly into the background.
+ * viewport. When a curve has mostly died down, the next figure (picked at
+ * random) is released from the point's current position, so the motion
+ * never stops; finished curves fade smoothly into the background.
  */
 (() => {
   'use strict';
@@ -13,7 +13,20 @@
   const ctx = canvas.getContext('2d');
 
   const TAU = Math.PI * 2;
-  const PRESETS = [[2, 3], [3, 4], [1, 2], [3, 5], [4, 5], [2, 5]];
+  // [kind, a, b]: the shape family and its two pendulum frequencies.
+  //   cross: both axes mix frequencies a and b (a Lissajous turned 45°)
+  //   liss:  x swings at a, y at b (the classic two-pendulum figure)
+  //   rose:  two circular motions turning opposite ways, giving a+b petals
+  //   loop:  two circular motions turning the same way, giving b-a rings
+  // Frequencies stay at or below 5 so the point's speed stays similar.
+  const FIGURES = [
+    ['cross', 1, 2], ['cross', 2, 3], ['cross', 3, 4], ['cross', 3, 5],
+    ['cross', 4, 5], ['cross', 2, 5], ['cross', 1, 4],
+    ['liss', 1, 2], ['liss', 2, 3], ['liss', 3, 4],
+    ['rose', 1, 2], ['rose', 1, 3], ['rose', 1, 4],
+    ['rose', 2, 3], ['rose', 2, 5], ['rose', 3, 5],
+    ['loop', 1, 4], ['loop', 1, 5], ['loop', 2, 5],
+  ];
   const STEP = 0.02;        // parameter step per sampled point
   const SPEED = 7;          // parameter units per second
   const END_AMPLITUDE = 0.15; // start the next curve once the swing decays to this
@@ -39,8 +52,9 @@
 
   const s = {
     reduced: !!(motionQuery && motionQuery.matches),
-    presetIndex: -1,
-    seed: 11,
+    bag: [],       // figures not yet shown in this round, in random order
+    figure: null,
+    seed: (Math.random() * 4294967296) >>> 0, // new on every page load
     h: null,
     T: MAX_DURATION,
     t: 0,
@@ -70,27 +84,75 @@
     ];
   }
 
+  // Random order: every figure is shown once before any repeats, and a new
+  // round never starts with the figure that just ended the previous one.
+  function nextFigure(R) {
+    if (!s.bag.length) {
+      s.bag = FIGURES.slice();
+      for (let i = s.bag.length - 1; i > 0; i--) {
+        const j = Math.floor(R() * (i + 1));
+        [s.bag[i], s.bag[j]] = [s.bag[j], s.bag[i]];
+      }
+      if (s.bag[s.bag.length - 1] === s.figure) s.bag.unshift(s.bag.pop());
+    }
+    return s.bag.pop();
+  }
+
+  // Pendulum settings for a figure whose curve starts exactly at `origin`.
+  function makeFigure([kind, a, b], [ox, oy], R) {
+    const sign = () => (R() < 0.5 ? 1 : -1);
+    const drift = () => (R() - 0.5) * 0.03; // slight detuning makes the figure evolve
+    const d = 0.014 + R() * 0.008;
+
+    if (kind === 'rose' || kind === 'loop') {
+      // Two circles of radius 0.5; at t = 0 their sum is the origin.
+      const fa = sign() * a;
+      const fb = Math.sign(fa) * (kind === 'rose' ? -b : b) + drift();
+      const phi = Math.atan2(oy, ox);
+      const spread = sign() * Math.acos(Math.min(1, Math.hypot(ox, oy)));
+      const q1 = phi + spread;
+      const q2 = phi - spread;
+      return {
+        f1: fa, f2: fb, f3: fa, f4: fb,
+        p1: q1 + Math.PI / 2, p2: q2 + Math.PI / 2, p3: q1, p4: q2, d,
+      };
+    }
+
+    // sin(p) must equal the start coordinate. Both p and PI - p work;
+    // the choice sets which way that pendulum swings first.
+    const ax = Math.asin(Math.max(-0.95, Math.min(0.95, ox)));
+    const ay = Math.asin(Math.max(-0.95, Math.min(0.95, oy)));
+    const phase = (base, dir) => (dir > 0 ? base : Math.PI - base);
+
+    if (kind === 'liss') {
+      const px = phase(ax, sign());
+      const py = phase(ay, sign());
+      const fy = b + drift();
+      return { f1: a, f2: a, f3: fy, f4: fy, p1: px, p2: px, p3: py, p4: py, d };
+    }
+
+    // cross: some swing directions make x = ±y, which collapses the figure
+    // into a thin diagonal line, so the last direction is chosen to avoid that.
+    const d1 = sign();
+    const d2 = sign();
+    const d3 = sign();
+    return {
+      f1: a, f2: b + drift(), f3: b, f4: a + drift(),
+      p1: phase(ax, d1), p2: phase(ax, d2), p3: phase(ay, d3), p4: phase(ay, -d1 * d2 * d3), d,
+    };
+  }
+
   // Start a new curve. `start` is the [x, y] position it should begin at
   // (the previous curve's last point), so the point continues without a jump.
   function reset(start) {
     if (s.reduced) s.history = [];
     else if (s.pts.length > 60) s.history.push({ pts: s.pts, alpha: CURRENT_ALPHA });
 
-    s.presetIndex = (s.presetIndex + 1) % PRESETS.length;
     s.seed += 1;
     const R = mulberry32(s.seed);
-    const [a, b] = PRESETS[s.presetIndex];
+    s.figure = nextFigure(R);
     const origin = start || [(R() * 2 - 1) * 0.8, (R() * 2 - 1) * 0.8];
-    const ax = Math.asin(Math.max(-0.95, Math.min(0.95, origin[0])));
-    const ay = Math.asin(Math.max(-0.95, Math.min(0.95, origin[1])));
-    const pick = (base) => (R() < 0.5 ? base : Math.PI - base);
-
-    s.h = {
-      f1: a, f2: b + (R() - 0.5) * 0.03,
-      f3: b, f4: a + (R() - 0.5) * 0.03,
-      p1: pick(ax), p2: pick(ax), p3: pick(ay), p4: pick(ay),
-      d: 0.014 + R() * 0.008,
-    };
+    s.h = makeFigure(s.figure, origin, R);
     // End the curve once it has decayed enough that the point would crawl.
     s.T = Math.min(MAX_DURATION, Math.log(1 / END_AMPLITUDE) / s.h.d);
     s.pts = [harm(0)];
